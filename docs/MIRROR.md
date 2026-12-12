@@ -37,3 +37,5 @@ Notas:
 3. Commit de prueba en GitLab (`docs: verificacion mirror (vuelta)`) → aparece en GitHub.
 4. Ambos pipelines (GitHub Actions `build` + `mirror-to-gitlab`, GitLab CI `test-*` +
    `mirror-to-github`) en verde.
+
+Verificación del espejo bidireccional (vuelta GitLab -> GitHub): commit creado en GitLab el 2026-12-12.

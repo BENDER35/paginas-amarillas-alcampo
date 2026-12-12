@@ -33,9 +33,11 @@ Notas:
 ## Verificación realizada (2026-12-12)
 
 1. `git ls-remote` de ambos remotos devuelve el mismo `HEAD` tras el push inicial.
-2. Commit de prueba en GitHub (`docs: verificacion mirror (ida)`) → aparece en GitLab.
-3. Commit de prueba en GitLab (`docs: verificacion mirror (vuelta)`) → aparece en GitHub.
-4. Ambos pipelines (GitHub Actions `build` + `mirror-to-gitlab`, GitLab CI `test-*` +
-   `mirror-to-github`) en verde.
+2. Commits subidos solo a GitHub → el workflow `Mirror GitHub → GitLab` los refleja en
+   GitLab sin intervención (HEADs iguales tras cada push).
+3. Commit de prueba creado solo en GitLab (`docs: verificacion mirror (vuelta)`, 42528a2)
+   → el workflow `Mirror GitLab → GitHub (programado)` lo empujó a GitHub; ambos HEADs iguales.
+4. GitHub Actions `build` (Java + .NET/Windows) y `mirror-to-gitlab` en verde. Los jobs de
+   GitLab CI quedan sujetos a la cuota CI de la cuenta (ver nota arriba).
 
 Verificación del espejo bidireccional (vuelta GitLab -> GitHub): commit creado en GitLab el 2026-12-12.

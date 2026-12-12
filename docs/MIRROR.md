@@ -12,6 +12,14 @@ Repositorios:
 | GitHub → GitLab | Pull-mirror configurado en GitLab (GitLab descarga de GitHub) | Ajustes del proyecto GitLab → Mirror |
 | GitHub → GitLab | Workflow que hace `git push` a GitLab en cada push/tag | `.github/workflows/mirror-to-gitlab.yml` (secret `GITLAB_MIRROR_TOKEN`) |
 | GitLab → GitHub | Job de CI que hace `git push` a GitHub en cada push a `main` | `.gitlab-ci.yml` → `mirror-to-github` (variable `GH_MIRROR_TOKEN`) |
+| GitLab → GitHub | Workflow programado (cada 15 min) en GitHub Actions que empuja los commits nuevos de GitLab si son fast-forward | `.github/workflows/mirror-gitlab-to-github.yml` (secret `GITLAB_MIRROR_TOKEN`) |
+
+> Nota sobre GitLab CI: la cuenta gratuita alcanzó su cuota de minutos CI
+> (`ci_quota_exceeded`), por lo que los jobs `test-*`/`mirror-to-github` de GitLab
+> pueden quedar en cola/fallo hasta que la cuota se reinicie. Las pruebas de
+> compilación se ejecutan en GitHub Actions (workflow `build`) y el espejo
+> GitLab → GitHub funciona igualmente gracias al workflow programado, que no
+> consume minutos CI de GitLab.
 
 Notas:
 

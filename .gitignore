@@ -1,0 +1,8 @@
+# Artefactos de compilación (se generan con scripts/compilar-*.sh)
+build/
+**/bin/
+**/obj/
+*.jar
+*.exe
+*.zip
+!scripts/*.sh

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>PaginasAmarillasAlcampo</AssemblyName>
+    <RootNamespace>PaginasAmarillasAlcampo</RootNamespace>
+    <!-- Permite ejecutarlo también con un runtime .NET más nuevo (p. ej. 10) -->
+    <RollForward>LatestMajor</RollForward>
+  </PropertyGroup>
+
+  <!-- Copia de la base de datos incrustada en el ejecutable -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\datos\alcampo.csv" Link="alcampo.csv" LogicalName="alcampo.csv" />
+  </ItemGroup>
+
+</Project>

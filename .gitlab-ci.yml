@@ -1,0 +1,38 @@
+# CI de GitLab: compila y prueba ambas versiones, y espeja GitLab -> GitHub.
+# Espejo GitHub -> GitLab: pull-mirror de GitLab + workflow mirror-to-gitlab.
+# Requiere la variable CI/CD GH_MIRROR_TOKEN (token de GitHub con scope repo, enmascarada).
+# Si ambos remotos ya tienen el mismo commit, el push es "Everything up-to-date" (sin bucles).
+
+stages:
+  - test
+  - mirror
+
+test-java:
+  stage: test
+  image: eclipse-temurin:17-jdk
+  script:
+    - bash scripts/compilar-linux.sh
+    - java -jar build/paginas-amarillas-alcampo.jar --version
+    - java -jar build/paginas-amarillas-alcampo.jar --ciudad Granada | grep -q "+34 958 15 93 39"
+    - java -jar build/paginas-amarillas-alcampo.jar --buscar jerez | grep -q "Jerez de la Frontera"
+    - java -jar build/paginas-amarillas-alcampo.jar --comunidades | grep -q "317 tiendas"
+
+test-dotnet:
+  stage: test
+  image: mcr.microsoft.com/dotnet/sdk:8.0
+  script:
+    - dotnet build windows/PaginasAmarillasAlcampo/PaginasAmarillasAlcampo.csproj -c Release -o build/dotnet-test
+    - ./build/dotnet-test/PaginasAmarillasAlcampo --version
+    - ./build/dotnet-test/PaginasAmarillasAlcampo --ciudad Granada | grep -q "+34 958 15 93 39"
+    - ./build/dotnet-test/PaginasAmarillasAlcampo --buscar jerez | grep -q "Jerez de la Frontera"
+    - ./build/dotnet-test/PaginasAmarillasAlcampo --comunidades | grep -q "317 tiendas"
+
+mirror-to-github:
+  stage: mirror
+  image: alpine/git:latest
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main" && $CI_COMMIT_MESSAGE !~ /\[skip mirror\]/ && $GH_MIRROR_TOKEN'
+  script:
+    - git remote add github "https://x-access-token:${GH_MIRROR_TOKEN}@github.com/BENDER35/paginas-amarillas-alcampo.git"
+    - git push github HEAD:main --tags || git push github HEAD:main --tags --force-with-lease
+    - echo "GitLab -> GitHub OK"

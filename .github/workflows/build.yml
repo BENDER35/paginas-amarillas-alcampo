@@ -1,0 +1,43 @@
+name: Build y pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  java:
+    name: Java (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compilar y probar la versión Java
+        run: |
+          bash scripts/compilar-linux.sh
+          java -jar build/paginas-amarillas-alcampo.jar --version
+          java -jar build/paginas-amarillas-alcampo.jar --ciudad Granada | grep -q "+34 958 15 93 39"
+          java -jar build/paginas-amarillas-alcampo.jar --buscar jerez | grep -q "Jerez de la Frontera"
+          java -jar build/paginas-amarillas-alcampo.jar --comunidades | grep -q "317 tiendas"
+          printf '6\n0\n' | java -jar build/paginas-amarillas-alcampo.jar | grep -q "Cobertura por comunidad"
+
+  dotnet-windows:
+    name: .NET (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publicar .exe autónomo y probarlo
+        shell: pwsh
+        run: |
+          dotnet publish windows/PaginasAmarillasAlcampo/PaginasAmarillasAlcampo.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o build/windows
+          & build/windows/PaginasAmarillasAlcampo.exe --version
+          & build/windows/PaginasAmarillasAlcampo.exe --ciudad Granada | Select-String '+34 958 15 93 39'
+          & build/windows/PaginasAmarillasAlcampo.exe --buscar jerez | Select-String 'Jerez de la Frontera'
+          & build/windows/PaginasAmarillasAlcampo.exe --comunidades | Select-String '317 tiendas'

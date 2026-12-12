@@ -38,6 +38,6 @@ jobs:
         run: |
           dotnet publish windows/PaginasAmarillasAlcampo/PaginasAmarillasAlcampo.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o build/windows
           & build/windows/PaginasAmarillasAlcampo.exe --version
-          & build/windows/PaginasAmarillasAlcampo.exe --ciudad Granada | Select-String '+34 958 15 93 39'
-          & build/windows/PaginasAmarillasAlcampo.exe --buscar jerez | Select-String 'Jerez de la Frontera'
-          & build/windows/PaginasAmarillasAlcampo.exe --comunidades | Select-String '317 tiendas'
+          & build/windows/PaginasAmarillasAlcampo.exe --ciudad Granada | Select-String -SimpleMatch '+34 958 15 93 39'
+          & build/windows/PaginasAmarillasAlcampo.exe --buscar jerez | Select-String -SimpleMatch 'Jerez de la Frontera'
+          & build/windows/PaginasAmarillasAlcampo.exe --comunidades | Select-String -SimpleMatch '317 tiendas'

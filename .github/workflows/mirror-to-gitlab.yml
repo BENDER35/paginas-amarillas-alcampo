@@ -1,30 +1,37 @@
-name: Mirror GitHub → GitLab
-
-# Espejo automático: cada push a GitHub se refleja en GitLab.
-# Requiere el secret GITLAB_MIRROR_TOKEN (token de GitLab con scope api/write_repository).
-# El sentido contrario (GitLab → GitHub) lo hace el job mirror-to-github de .gitlab-ci.yml.
-# Si ambos remotos ya tienen el mismo commit, el push es "Everything up-to-date" y no se crea un bucle.
+name: Mirror GitHub -> GitLab
 
 on:
   push:
-    branches: [main]
-    tags: ['v*']
+    branches: ['**']
+    tags: ['**']
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: mirror-to-gitlab-${{ github.repository }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
   mirror:
-    name: Empujar a GitLab
-    if: ${{ !contains(github.event.head_commit.message, '[skip mirror]') }}
+    name: GitHub -> GitLab (sin force)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Push a GitLab (BENDER_5000/paginas-amarillas-alcampo)
+      - name: Empujar ramas y etiquetas a GitLab
         env:
+          GITLAB_SSH_KEY_B64: ${{ secrets.GITLAB_SSH_KEY_B64 }}
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
           GITLAB_MIRROR_TOKEN: ${{ secrets.GITLAB_MIRROR_TOKEN }}
+          GL_TOKEN: ${{ secrets.GL_TOKEN }}
         run: |
-          if [ -z "$GITLAB_MIRROR_TOKEN" ]; then echo "::warning::Falta el secret GITLAB_MIRROR_TOKEN"; exit 0; fi
-          git remote add gitlab "https://oauth2:${GITLAB_MIRROR_TOKEN}@gitlab.com/BENDER_5000/paginas-amarillas-alcampo.git"
-          # HEAD:main vale tanto en push de rama como en push de tag (checkout desacoplado)
-          git push gitlab HEAD:main --tags || git push gitlab HEAD:main --tags --force-with-lease
-          echo "GitHub -> GitLab OK"
+          if [ -z "${GITLAB_SSH_KEY_B64:-}${GITLAB_TOKEN:-}${GITLAB_MIRROR_TOKEN:-}${GL_TOKEN:-}" ]; then
+            echo "::warning::Falta GITLAB_SSH_KEY_B64/GITLAB_TOKEN en Secrets: espejo omitido (configuralo, ver PLATAFORMAS.md)"
+            exit 0
+          fi
+          bash scripts/mirror.sh --to gitlab
